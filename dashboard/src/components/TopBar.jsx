@@ -4,6 +4,7 @@ import ModelSwitcher from "./ModelSwitcher.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
+import { addCapture } from "../lib/store.js";
 
 const DEST = { github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM", projects: "Projects", obsidian: "Obsidian", null: "Ask Agent OS" };
 
@@ -18,8 +19,9 @@ export default function TopBar() {
     e.preventDefault();
     const value = text.trim();
     if (!value) return;
-    const { server } = route(value);
+    const { intent, server } = route(value);
     setText("");
+    addCapture({ text: value, intent, server }); // persist — feeds Overview + Analytics
     if (server === "obsidian") {
       flashFor(2600, { msg: "saving…", tone: "muted" });
       createNote({ title: value, body: value })

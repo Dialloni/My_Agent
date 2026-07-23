@@ -19,6 +19,22 @@ export async function getReposLive(user = USER) {
   }));
 }
 
+// Real commits per weekday from the user's recent public push events.
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export async function getCommitsByDay(user = USER) {
+  const res = await fetch(`https://api.github.com/users/${user}/events/public?per_page=100`, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const events = await res.json();
+  const byDay = {};
+  events.filter((e) => e.type === "PushEvent").forEach((e) => {
+    const d = DAYS[new Date(e.created_at).getDay()];
+    byDay[d] = (byDay[d] || 0) + (e.payload?.commits?.length || 0);
+  });
+  return byDay; // { Mon: 3, ... }
+}
+
 // Best-effort: pull open issues from the repos that have any. A few small calls.
 export async function getIssuesLive(repos, user = USER) {
   const withIssues = repos.filter((r) => r.issues > 0).slice(0, 4);

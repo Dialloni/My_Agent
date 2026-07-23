@@ -4,6 +4,7 @@ import Card from "../components/Card.jsx";
 import Tag from "../components/Tag.jsx";
 import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
+import { addCapture } from "../lib/store.js";
 
 const DEST_LABEL = {
   github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM",
@@ -25,6 +26,7 @@ export default function Capture() {
     const id = Date.now();
     const { intent, server } = route(value);
     setLog((cur) => [{ id, text: value, intent, server, status: "routed" }, ...cur].slice(0, 12));
+    addCapture({ text: value, intent, server }); // persist — feeds Overview + Analytics
     setText("");
     if (server === "obsidian") {
       update(id, { status: "saving" });
