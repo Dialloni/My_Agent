@@ -23,9 +23,14 @@ export default function Research() {
               <Tag color="info" className="ml-auto">{s.kind}</Tag>
             </div>
             <p className="text-sm text-muted leading-relaxed">{s.summary}</p>
-            <button className="flex items-center gap-1 text-xs text-accent mt-3 hover:text-accent-hover transition-colors duration-nav">
+            <a
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-accent mt-3 hover:text-accent-hover transition-colors duration-nav"
+            >
               Open source <ArrowUpRight size={13} strokeWidth={2} />
-            </button>
+            </a>
           </Card>
         ))}
       </div>
