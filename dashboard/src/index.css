@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- Design tokens. Dark is default; [data-theme="light"] overrides. ---- */
+:root {
+  --bg: #0A0B0E;
+  --surface: #131519;
+  --surface-2: #1B1E24;
+  --border: #262A31;
+  --text: #ECEDEE;
+  --muted: #9BA1A6;
+  --faint: #6B7076;
+  --accent: #6366F1;
+  --accent-hover: #818CF8;
+  --accent-soft: rgba(99, 102, 241, 0.12);
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --info: #38BDF8;
+}
+
+:root[data-theme="light"] {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0F3;
+  --border: #E1E4E9;
+  --text: #1A1C1F;
+  --muted: #5B616B;
+  --faint: #9096A0;
+  --accent: #5457E5;
+  --accent-hover: #6366F1;
+  --accent-soft: rgba(99, 102, 241, 0.1);
+  --success: #0FA968;
+  --warning: #C77C00;
+  --danger: #DC4B4B;
+  --info: #0E8FCB;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.4);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

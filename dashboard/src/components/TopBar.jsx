@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { Sparkles, Sun, Moon } from "lucide-react";
+import ModelSwitcher from "./ModelSwitcher.jsx";
+import { useApp } from "../context/AppContext.jsx";
+import { route } from "../core/router.js";
+import { createNote } from "../data/obsidian.js";
+
+const DEST = { github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM", projects: "Projects", obsidian: "Obsidian", null: "Ask Agent OS" };
+
+export default function TopBar() {
+  const { theme, toggleTheme } = useApp();
+  const [text, setText] = useState("");
+  const [flash, setFlash] = useState(null); // { msg, tone }
+
+  function flashFor(ms = 2600, payload) { setFlash(payload); setTimeout(() => setFlash(null), ms); }
+
+  function submit(e) {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value) return;
+    const { server } = route(value);
+    setText("");
+    if (server === "obsidian") {
+      flashFor(2600, { msg: "saving…", tone: "muted" });
+      createNote({ title: value, body: value })
+        .then(({ path }) => flashFor(2600, { msg: `✓ ${path.split("/").pop()}`, tone: "success" }))
+        .catch((err) => flashFor(4000, { msg: `⚠ ${err.message}`, tone: "danger" }));
+    } else {
+      flashFor(2600, { msg: `→ ${DEST[server]}`, tone: "accent" });
+    }
+  }
+
+  return (
+    <header className="h-16 shrink-0 bg-surface border-b border-border flex items-center gap-3 px-4">
+      <ModelSwitcher />
+
+      <form onSubmit={submit} className="flex-1 min-w-0 relative">
+        <Sparkles size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint pointer-events-none" />
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Quick capture — a note, task, code push, post idea…"
+          className="w-full h-9 bg-surface-2 border border-border rounded-nav pl-9 pr-3 text-sm outline-none focus:border-accent/60 transition-colors duration-nav"
+        />
+        {flash && (
+          <span
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium whitespace-nowrap"
+            style={{ color: `var(--${flash.tone})` }}
+          >
+            {flash.msg}
+          </span>
+        )}
+      </form>
+
+      <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted whitespace-nowrap">
+        <span className="w-2 h-2 rounded-full bg-success" />
+        all systems nominal
+      </div>
+
+      <button
+        onClick={toggleTheme}
+        aria-label="Toggle theme"
+        className="p-2 rounded-nav text-muted hover:bg-surface-2 hover:text-text transition-colors duration-nav"
+      >
+        {theme === "dark" ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
+      </button>
+    </header>
+  );
+}
