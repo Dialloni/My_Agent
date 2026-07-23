@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+*.local
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# vite scratch
+*.timestamp-*.mjs
+
+# os / editor
+.DS_Store
+*.log
+
+# local tooling state (machine-specific)
+.claude/
+.claude-flow/
