@@ -1,0 +1,14 @@
+{
+  "name": "agent-os-mcp-linkedin",
+  "private": true,
+  "version": "0.1.0",
+  "description": "LinkedIn draft/refine bridge. refine_post via Claude.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.114.0"
+  }
+}

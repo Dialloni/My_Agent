@@ -5,6 +5,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import Card from "../components/Card.jsx";
 import Tag from "../components/Tag.jsx";
 import { getDrafts } from "../data/misc.js";
+import { refinePost } from "../data/linkedinLLM.js";
 
 const STAGES = ["draft", "refine", "post"];
 
@@ -13,6 +14,8 @@ export default function LinkedIn() {
   const drafts = getDrafts(activeId);
   const [items, setItems] = useState(drafts);
   const [selId, setSelId] = useState(drafts[0]?.id ?? null);
+  const [refining, setRefining] = useState(false);
+  const [error, setError] = useState(null);
 
   // reset local editing state when workspace filter changes the list
   if (drafts.length && !items.some((i) => i.id === selId)) {
@@ -22,6 +25,20 @@ export default function LinkedIn() {
 
   const sel = items.find((i) => i.id === selId) || null;
   function patch(p) { setItems((cur) => cur.map((i) => (i.id === selId ? { ...i, ...p } : i))); }
+
+  async function doRefine() {
+    if (!sel || refining) return;
+    setRefining(true);
+    setError(null);
+    try {
+      const { body } = await refinePost({ title: sel.title, body: sel.body });
+      patch({ body, stage: "refine" });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setRefining(false);
+    }
+  }
 
   return (
     <div>
@@ -69,9 +86,14 @@ export default function LinkedIn() {
                 rows={7}
                 className="w-full bg-surface-2 border border-border rounded-nav px-3 py-2 text-sm outline-none focus:border-accent/60 resize-none"
               />
-              <div className="flex items-center gap-2 mt-3">
-                <button className="flex items-center gap-1.5 px-3 h-9 rounded-nav bg-surface-2 border border-border text-sm hover:border-accent/50 transition-colors duration-nav">
-                  <Wand2 size={15} strokeWidth={1.75} /> Refine
+              <div className="flex items-center gap-2 mt-3 flex-wrap">
+                <button
+                  onClick={doRefine}
+                  disabled={refining}
+                  className="flex items-center gap-1.5 px-3 h-9 rounded-nav bg-surface-2 border border-border text-sm hover:border-accent/50 transition-colors duration-nav disabled:opacity-60"
+                >
+                  <Wand2 size={15} strokeWidth={1.75} className={refining ? "animate-spin" : ""} />
+                  {refining ? "Refining…" : "Refine with AI"}
                 </button>
                 <button
                   onClick={() => patch({ stage: "posted" })}
@@ -79,8 +101,9 @@ export default function LinkedIn() {
                 >
                   <Send size={15} strokeWidth={2} /> Post
                 </button>
-                <span className="text-xs text-faint ml-1">real posting lands in Phase 2</span>
+                <span className="text-xs text-faint ml-1">posting stays manual (LinkedIn API is closed)</span>
               </div>
+              {error && <p className="text-xs text-danger mt-2">⚠ {error}</p>}
             </>
           ) : (
             <p className="text-sm text-faint">No drafts for this workspace.</p>
