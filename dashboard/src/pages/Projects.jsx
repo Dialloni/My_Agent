@@ -5,7 +5,8 @@ import Card from "../components/Card.jsx";
 import Tag from "../components/Tag.jsx";
 import { Check } from "lucide-react";
 import { getProjects } from "../data/projects.js";
-import { useTaskOverrides, toggleTask } from "../lib/store.js";
+import { useTaskOverrides, toggleTask, useAddedTasks } from "../lib/store.js";
+import { Zap } from "lucide-react";
 
 const FILTERS = ["all", "active", "blocked"];
 
@@ -15,6 +16,7 @@ export default function Projects() {
   const overrides = useTaskOverrides();
   const isDone = (t) => overrides[t.id] ?? t.done;
   const projects = getProjects(activeId).filter((p) => filter === "all" || p.status === filter);
+  const added = useAddedTasks().filter((t) => activeId === "all" || t.projectId === activeId || t.projectId === null);
 
   return (
     <div>
@@ -33,6 +35,24 @@ export default function Projects() {
           ))}
         </div>
       </PageHeader>
+
+      {added.length > 0 && (
+        <Card className="mb-5">
+          <div className="flex items-center gap-2 mb-3">
+            <Zap size={15} strokeWidth={2} className="text-accent" />
+            <h2 className="text-section">Added by the agent</h2>
+            <Tag color="accent" className="ml-auto">{added.length}</Tag>
+          </div>
+          <div className="space-y-1.5">
+            {added.map((t) => (
+              <div key={t.id} className="flex items-center gap-2 text-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+                <span>{t.title}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {projects.length === 0 && <p className="text-sm text-faint">No projects match this filter.</p>}

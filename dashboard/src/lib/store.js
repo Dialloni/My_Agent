@@ -41,6 +41,28 @@ export function useCaptures() {
   );
 }
 
+// ---- agent-added tasks (things you command the agent to remember) ----
+const ADDED_KEY = "agent-os-added-tasks";
+let addedTasks = (() => { try { return JSON.parse(localStorage.getItem(ADDED_KEY)) || []; } catch { return []; } })();
+const addedSubs = new Set();
+
+export function addTask({ title, projectId = null }) {
+  addedTasks = [{ id: Date.now(), title, projectId, done: false, at: new Date().toISOString() }, ...addedTasks].slice(0, 100);
+  try { localStorage.setItem(ADDED_KEY, JSON.stringify(addedTasks)); } catch {}
+  addedSubs.forEach((f) => f());
+}
+
+export function getAddedTasks() {
+  return addedTasks;
+}
+
+export function useAddedTasks() {
+  return useSyncExternalStore(
+    (cb) => { addedSubs.add(cb); return () => addedSubs.delete(cb); },
+    () => addedTasks
+  );
+}
+
 // ---- task done-state overrides (projectId-agnostic, keyed by task id) ----
 function loadTasks() {
   try { return JSON.parse(localStorage.getItem(TASK_KEY)) || {}; } catch { return {}; }

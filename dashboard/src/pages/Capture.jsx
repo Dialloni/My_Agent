@@ -8,7 +8,9 @@ import { addCapture } from "../lib/store.js";
 import MicButton from "../components/MicButton.jsx";
 import { maybeAnswer, speak } from "../lib/voice.js";
 import { askBrain } from "../data/ollama.js";
+import { runCommand } from "../data/agent.js";
 import { useApp } from "../context/AppContext.jsx";
+import { Zap } from "lucide-react";
 
 const DEST_LABEL = {
   github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM",
@@ -55,7 +57,20 @@ export default function Capture() {
     }
   }
 
+  function runIt() {
+    const value = text.trim();
+    if (!value) return;
+    const id = Date.now();
+    setLog((cur) => [{ id, text: value, intent: "command", server: null, status: "running" }, ...cur].slice(0, 12));
+    setText("");
+    runCommand(value, activeId)
+      .then(({ summary }) => update(id, { status: "ran", cmdSummary: summary }))
+      .catch((err) => update(id, { status: "error", error: err.message }));
+  }
+
   function dest(i) {
+    if (i.status === "running") return "⚡ working…";
+    if (i.status === "ran") return i.cmdSummary;
     if (i.status === "spoken") return "🔊 spoke your update";
     if (i.status === "thinking") return "🧠 thinking…";
     if (i.status === "answered") return "🔊 answered";
@@ -83,9 +98,17 @@ export default function Capture() {
           <button className="bg-accent text-bg font-semibold rounded-nav px-5 h-11 text-sm hover:bg-accent-hover transition-colors duration-nav">
             Capture
           </button>
+          <button
+            type="button"
+            onClick={runIt}
+            title="Command the agent to do it (write a note, add a task)"
+            className="flex items-center gap-1.5 bg-surface-2 border border-border text-text font-semibold rounded-nav px-4 h-11 text-sm hover:border-accent/60 transition-colors duration-nav"
+          >
+            <Zap size={15} strokeWidth={2} className="text-accent" /> Run
+          </button>
         </form>
         <p className="text-xs text-faint mt-3">
-          🎙️ Click the mic and speak — it transcribes, routes, and (for notes) writes to your Obsidian vault. Try “idea: sparse attention for long docs”.
+          🎙️ <b>Capture</b> logs/routes it. <b>⚡ Run</b> commands the agent to <i>do</i> it — “write a note summarizing my thesis progress”, “add a task to prep for interviews”. Notes land in your Obsidian vault.
         </p>
       </Card>
 
