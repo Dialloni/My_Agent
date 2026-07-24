@@ -6,7 +6,7 @@ import { getModels } from "./models.js";
 import { getNotes } from "./notes.js";
 import { getCaptures } from "../lib/store.js";
 
-const MODEL = "qwen3.6:latest"; // change to "gemma4:latest" or any pulled model
+const MODEL = "llama3.2:latest"; // any pulled Ollama model; llama3.2 is fast + reliable for voice
 
 const SYSTEM = `You are Agent OS, Diallo's personal AI command center (Diallo is an NYU '26 ML student).
 Answer as a concise, helpful assistant that knows his projects, ML models, and notes.
