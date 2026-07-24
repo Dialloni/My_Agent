@@ -30,6 +30,10 @@ export function addCapture({ text, intent, server, projectId }) {
   saveCaptures();
 }
 
+export function getCaptures() {
+  return captures;
+}
+
 export function useCaptures() {
   return useSyncExternalStore(
     (cb) => { capSubs.add(cb); return () => capSubs.delete(cb); },

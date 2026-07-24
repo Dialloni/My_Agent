@@ -1,16 +1,17 @@
 import { useState } from "react";
-import { Sparkles, Sun, Moon } from "lucide-react";
+import { Sparkles, Sun, Moon, Volume2 } from "lucide-react";
 import ModelSwitcher from "./ModelSwitcher.jsx";
 import MicButton from "./MicButton.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
 import { addCapture } from "../lib/store.js";
+import { maybeAnswer, speak, buildStatusSpeech } from "../lib/voice.js";
 
 const DEST = { github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM", projects: "Projects", obsidian: "Obsidian", null: "Ask Agent OS" };
 
 export default function TopBar() {
-  const { theme, toggleTheme } = useApp();
+  const { theme, toggleTheme, activeId } = useApp();
   const [text, setText] = useState("");
   const [flash, setFlash] = useState(null); // { msg, tone }
 
@@ -20,6 +21,12 @@ export default function TopBar() {
     e.preventDefault();
     const value = text.trim();
     if (!value) return;
+    // "what's the update?" → speak status back instead of capturing.
+    if (maybeAnswer(value, activeId)) {
+      setText("");
+      flashFor(2600, { msg: "🔊 speaking…", tone: "accent" });
+      return;
+    }
     const { intent, server } = route(value);
     setText("");
     addCapture({ text: value, intent, server }); // persist — feeds Overview + Analytics
@@ -65,10 +72,14 @@ export default function TopBar() {
         <kbd className="font-mono text-[11px] border border-border rounded px-1">⌘K</kbd>
       </button>
 
-      <div className="hidden lg:flex items-center gap-1.5 text-xs text-muted whitespace-nowrap">
-        <span className="w-2 h-2 rounded-full bg-success" />
-        all systems nominal
-      </div>
+      <button
+        onClick={() => speak(buildStatusSpeech(activeId))}
+        aria-label="Brief me — speak my status"
+        title="Brief me — hear your status"
+        className="p-2 rounded-nav text-muted hover:bg-surface-2 hover:text-accent transition-colors duration-nav"
+      >
+        <Volume2 size={18} strokeWidth={1.75} />
+      </button>
 
       <button
         onClick={toggleTheme}

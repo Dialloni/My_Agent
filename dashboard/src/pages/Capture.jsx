@@ -6,6 +6,8 @@ import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
 import { addCapture } from "../lib/store.js";
 import MicButton from "../components/MicButton.jsx";
+import { maybeAnswer } from "../lib/voice.js";
+import { useApp } from "../context/AppContext.jsx";
 
 const DEST_LABEL = {
   github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM",
@@ -13,6 +15,7 @@ const DEST_LABEL = {
 };
 
 export default function Capture() {
+  const { activeId } = useApp();
   const [text, setText] = useState("");
   const [log, setLog] = useState([]);
 
@@ -24,6 +27,12 @@ export default function Capture() {
     e.preventDefault();
     const value = text.trim();
     if (!value) return;
+    // "what's the update?" → agent speaks your status back instead of capturing.
+    if (maybeAnswer(value, activeId)) {
+      setLog((cur) => [{ id: Date.now(), text: value, intent: "question", server: null, status: "spoken" }, ...cur].slice(0, 12));
+      setText("");
+      return;
+    }
     const id = Date.now();
     const { intent, server } = route(value);
     setLog((cur) => [{ id, text: value, intent, server, status: "routed" }, ...cur].slice(0, 12));
@@ -38,6 +47,7 @@ export default function Capture() {
   }
 
   function dest(i) {
+    if (i.status === "spoken") return "🔊 spoke your update";
     if (i.status === "saving") return "saving…";
     if (i.status === "error") return `⚠ ${i.error}`;
     if (i.status === "done" && i.path) return `✓ ${i.path.split("/").pop()}`;
