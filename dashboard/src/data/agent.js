@@ -6,7 +6,7 @@ import { buildContext } from "./ollama.js";
 import { addTask } from "../lib/store.js";
 import { speak } from "../lib/voice.js";
 
-const MODEL = "llama3.2:latest";
+const MODEL = "llama3.2:1b";
 
 const SYSTEM = `You are Agent OS's action router for Diallo (NYU '26 ML student).
 Given a command, respond with ONE JSON object and nothing else:
