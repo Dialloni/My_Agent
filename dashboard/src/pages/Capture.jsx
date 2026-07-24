@@ -6,7 +6,8 @@ import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
 import { addCapture } from "../lib/store.js";
 import MicButton from "../components/MicButton.jsx";
-import { maybeAnswer } from "../lib/voice.js";
+import { maybeAnswer, speak } from "../lib/voice.js";
+import { askBrain } from "../data/ollama.js";
 import { useApp } from "../context/AppContext.jsx";
 
 const DEST_LABEL = {
@@ -35,9 +36,17 @@ export default function Capture() {
     }
     const id = Date.now();
     const { intent, server } = route(value);
+    setText("");
+    // A question → ask the local brain (Ollama), speak the answer.
+    if (intent === "question") {
+      setLog((cur) => [{ id, text: value, intent, server: null, status: "thinking" }, ...cur].slice(0, 12));
+      askBrain(value, activeId)
+        .then((answer) => { update(id, { status: "answered", answer }); speak(answer); })
+        .catch((err) => update(id, { status: "error", error: err.message }));
+      return;
+    }
     setLog((cur) => [{ id, text: value, intent, server, status: "routed" }, ...cur].slice(0, 12));
     addCapture({ text: value, intent, server }); // persist — feeds Overview + Analytics
-    setText("");
     if (server === "obsidian") {
       update(id, { status: "saving" });
       createNote({ title: value, body: value })
@@ -48,6 +57,8 @@ export default function Capture() {
 
   function dest(i) {
     if (i.status === "spoken") return "🔊 spoke your update";
+    if (i.status === "thinking") return "🧠 thinking…";
+    if (i.status === "answered") return "🔊 answered";
     if (i.status === "saving") return "saving…";
     if (i.status === "error") return `⚠ ${i.error}`;
     if (i.status === "done" && i.path) return `✓ ${i.path.split("/").pop()}`;
@@ -83,12 +94,15 @@ export default function Capture() {
         {log.length === 0 && <p className="text-sm text-faint">Nothing captured yet.</p>}
         <div className="space-y-2">
           {log.map((i) => (
-            <div key={i.id} className="flex items-center gap-3 text-sm bg-surface-2/60 border border-border rounded-lg px-3 py-2">
-              <Tag kind={i.intent}>{i.intent}</Tag>
-              <span className="truncate flex-1">{i.text}</span>
-              <span className="text-xs whitespace-nowrap font-medium" style={{ color: i.status === "error" ? "var(--danger)" : "var(--accent)" }}>
-                {dest(i)}
-              </span>
+            <div key={i.id} className="bg-surface-2/60 border border-border rounded-lg px-3 py-2">
+              <div className="flex items-center gap-3 text-sm">
+                <Tag kind={i.intent}>{i.intent}</Tag>
+                <span className="truncate flex-1">{i.text}</span>
+                <span className="text-xs whitespace-nowrap font-medium" style={{ color: i.status === "error" ? "var(--danger)" : "var(--accent)" }}>
+                  {dest(i)}
+                </span>
+              </div>
+              {i.answer && <p className="text-sm text-muted mt-2 leading-relaxed">{i.answer}</p>}
             </div>
           ))}
         </div>
