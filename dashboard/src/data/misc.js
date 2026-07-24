@@ -53,9 +53,9 @@ export function getDrafts(activeId) {
 // --- Research (NotebookLM) --------------------------------------------------
 export function getSources(activeId) {
   const all = [
-    { id: "s1", projectId: "thesis", title: "FlashAttention-2", kind: "arXiv", summary: "IO-aware exact attention; ~2x faster than v1 via better work partitioning." },
-    { id: "s2", projectId: "thesis", title: "Longformer", kind: "arXiv", summary: "Sliding-window + global attention scales linearly with sequence length." },
-    { id: "s3", projectId: "dl-final", title: "Deep Residual Learning", kind: "paper", summary: "Residual connections let very deep CNNs train without degradation." },
+    { id: "s1", projectId: "thesis", title: "FlashAttention-2", kind: "arXiv", url: "https://arxiv.org/abs/2307.08691", summary: "IO-aware exact attention; ~2x faster than v1 via better work partitioning." },
+    { id: "s2", projectId: "thesis", title: "Longformer", kind: "arXiv", url: "https://arxiv.org/abs/2004.05150", summary: "Sliding-window + global attention scales linearly with sequence length." },
+    { id: "s3", projectId: "dl-final", title: "Deep Residual Learning", kind: "paper", url: "https://arxiv.org/abs/1512.03385", summary: "Residual connections let very deep CNNs train without degradation." },
   ];
   return scoped(all, activeId);
 }

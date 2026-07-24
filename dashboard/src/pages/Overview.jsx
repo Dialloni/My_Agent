@@ -6,7 +6,8 @@ import Tag from "../components/Tag.jsx";
 import StatusDot from "../components/StatusDot.jsx";
 import { projectStats } from "../data/projects.js";
 import { getRuns } from "../data/experiments.js";
-import { getBrief, getRecentCaptures } from "../data/misc.js";
+import { getBrief } from "../data/misc.js";
+import { useCaptures } from "../lib/store.js";
 
 const TONE = { due: "warning", result: "success", focus: "accent" };
 
@@ -16,7 +17,11 @@ export default function Overview() {
   const runs = getRuns(activeId);
   const running = runs.filter((r) => r.status === "running").length;
   const brief = getBrief(activeId);
-  const captures = getRecentCaptures(activeId);
+  const allCaptures = useCaptures();
+  const captures = allCaptures
+    .filter((c) => activeId === "all" || c.projectId === activeId)
+    .slice(0, 4)
+    .map((c) => ({ ...c, time: new Date(c.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }));
   const topRun = runs[0];
 
   return (
@@ -53,7 +58,7 @@ export default function Overview() {
             {captures.length === 0 && <p className="text-sm text-faint">No captures yet.</p>}
             {captures.map((c) => (
               <div key={c.id} className="flex items-center gap-2 text-sm">
-                <span className="font-mono text-xs text-faint w-10 shrink-0">{c.at}</span>
+                <span className="font-mono text-xs text-faint w-12 shrink-0">{c.time}</span>
                 <span className="truncate flex-1">{c.text}</span>
                 <Tag kind={c.intent}>{c.intent}</Tag>
               </div>

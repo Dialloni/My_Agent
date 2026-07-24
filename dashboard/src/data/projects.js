@@ -20,6 +20,15 @@ const PROJECTS = [
     ],
   },
   {
+    id: "gando", projectId: "gando", name: "Gando AI — African-language app builder",
+    kind: "personal", status: "active", progress: 40, updatedAt: "2026-07-23",
+    tasks: [
+      { id: "g1", title: "Move Gemini keys server-side (proxy)", done: false, due: "2026-07-26" },
+      { id: "g2", title: "Adlam/Pulaar prompt templates", done: false },
+      { id: "g3", title: "MVP app-builder flow", done: true },
+    ],
+  },
+  {
     id: "jobhunt", projectId: "jobhunt", name: "Job Hunt — ML Engineer / Research",
     kind: "job", status: "blocked", progress: 30, updatedAt: "2026-07-23",
     tasks: [

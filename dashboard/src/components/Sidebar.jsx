@@ -1,11 +1,12 @@
 import { NavLink } from "react-router-dom";
 import {
-  LayoutGrid, FolderKanban, FlaskConical, Inbox, NotebookText,
+  LayoutGrid, Boxes, FolderKanban, FlaskConical, Inbox, NotebookText,
   GitBranch, Contact, BookOpen, BarChart3, Settings, PanelLeftClose, PanelLeft,
 } from "lucide-react";
 
 export const NAV = [
   { to: "/", label: "Overview", icon: LayoutGrid, end: true },
+  { to: "/models", label: "Models", icon: Boxes },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/experiments", label: "Experiments", icon: FlaskConical },
   { to: "/capture", label: "Capture", icon: Inbox },
