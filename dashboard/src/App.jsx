@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Sidebar from "./components/Sidebar.jsx";
 import TopBar from "./components/TopBar.jsx";
+import CommandPalette from "./components/CommandPalette.jsx";
 import Overview from "./pages/Overview.jsx";
 import Projects from "./pages/Projects.jsx";
 import Experiments from "./pages/Experiments.jsx";
@@ -28,6 +29,7 @@ export default function App() {
 
   return (
     <div className="flex h-full">
+      <CommandPalette />
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar />

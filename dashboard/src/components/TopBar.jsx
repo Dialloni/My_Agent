@@ -54,7 +54,16 @@ export default function TopBar() {
         )}
       </form>
 
-      <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted whitespace-nowrap">
+      <button
+        onClick={() => window.dispatchEvent(new Event("agentos:palette"))}
+        aria-label="Open command palette"
+        className="hidden md:flex items-center gap-1.5 h-9 px-2.5 rounded-nav bg-surface-2 border border-border text-xs text-muted hover:border-accent/50 transition-colors duration-nav"
+      >
+        <span>Search</span>
+        <kbd className="font-mono text-[11px] border border-border rounded px-1">⌘K</kbd>
+      </button>
+
+      <div className="hidden lg:flex items-center gap-1.5 text-xs text-muted whitespace-nowrap">
         <span className="w-2 h-2 rounded-full bg-success" />
         all systems nominal
       </div>
