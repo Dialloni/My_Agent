@@ -2,6 +2,7 @@
 // A workspace id is the projectId every other dataset tags its rows with.
 const WORKSPACES = [
   { id: "thesis", name: "Senior Thesis — Efficient Transformers", kind: "ml" },
+  { id: "gando", name: "Gando AI — African-language app builder", kind: "personal" },
   { id: "dl-final", name: "CS-GY Deep Learning — Final", kind: "course" },
   { id: "jobhunt", name: "Job Hunt — ML Engineer / Research", kind: "job" },
 ];

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles, Sun, Moon } from "lucide-react";
 import ModelSwitcher from "./ModelSwitcher.jsx";
+import MicButton from "./MicButton.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
@@ -41,12 +42,13 @@ export default function TopBar() {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Quick capture — a note, task, code push, post idea…"
-          className="w-full h-9 bg-surface-2 border border-border rounded-nav pl-9 pr-3 text-sm outline-none focus:border-accent/60 transition-colors duration-nav"
+          placeholder="Quick capture — type or click the mic and talk…"
+          className="w-full h-9 bg-surface-2 border border-border rounded-nav pl-9 pr-10 text-sm outline-none focus:border-accent/60 transition-colors duration-nav"
         />
+        <MicButton onText={setText} className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6" />
         {flash && (
           <span
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium whitespace-nowrap"
+            className="absolute right-10 top-1/2 -translate-y-1/2 text-xs font-medium whitespace-nowrap"
             style={{ color: `var(--${flash.tone})` }}
           >
             {flash.msg}

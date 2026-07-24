@@ -4,6 +4,7 @@ import Sidebar from "./components/Sidebar.jsx";
 import TopBar from "./components/TopBar.jsx";
 import CommandPalette from "./components/CommandPalette.jsx";
 import Overview from "./pages/Overview.jsx";
+import Models from "./pages/Models.jsx";
 import Projects from "./pages/Projects.jsx";
 import Experiments from "./pages/Experiments.jsx";
 import Capture from "./pages/Capture.jsx";
@@ -37,6 +38,7 @@ export default function App() {
           <div key={location.pathname} className="animate-page-fade max-w-content mx-auto px-8 py-8">
             <Routes location={location}>
               <Route path="/" element={<Overview />} />
+              <Route path="/models" element={<Models />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/experiments" element={<Experiments />} />
               <Route path="/capture" element={<Capture />} />
