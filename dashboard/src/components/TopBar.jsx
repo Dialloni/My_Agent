@@ -7,6 +7,7 @@ import { route } from "../core/router.js";
 import { createNote } from "../data/obsidian.js";
 import { addCapture } from "../lib/store.js";
 import { maybeAnswer, speak, buildStatusSpeech } from "../lib/voice.js";
+import { askBrain } from "../data/ollama.js";
 
 const DEST = { github: "GitHub", linkedin: "LinkedIn", notebooklm: "NotebookLM", projects: "Projects", obsidian: "Obsidian", null: "Ask Agent OS" };
 
@@ -29,6 +30,14 @@ export default function TopBar() {
     }
     const { intent, server } = route(value);
     setText("");
+    // A question → ask the local brain (Ollama), speak the answer.
+    if (intent === "question") {
+      flashFor(60000, { msg: "🧠 thinking…", tone: "muted" });
+      askBrain(value, activeId)
+        .then((ans) => { speak(ans); flashFor(4000, { msg: "🔊 answered", tone: "success" }); })
+        .catch((err) => flashFor(5000, { msg: `⚠ ${err.message}`, tone: "danger" }));
+      return;
+    }
     addCapture({ text: value, intent, server }); // persist — feeds Overview + Analytics
     if (server === "obsidian") {
       flashFor(2600, { msg: "saving…", tone: "muted" });
