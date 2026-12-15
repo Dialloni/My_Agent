@@ -3,7 +3,7 @@
 Personal AI command center — **one screen, one voice, many hands.**
 Capture a thought (voice or text) → a router decides what it is → the right integration acts on it → everything surfaces on one dashboard.
 
-Built by Diallo (NYU '26, ML). Full design in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Built by Diallo (NYU '27, ML). Full design in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Quick start
 

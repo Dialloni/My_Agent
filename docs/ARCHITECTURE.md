@@ -1,7 +1,7 @@
 # Agent OS — Architecture (Task #1)
 
 > Your personal AI command center. One screen, one voice, many hands.
-> Owner: Diallo (NYU '26, ML) · Platform: Cowork plugin + local React dashboard
+> Owner: Diallo (NYU '27, ML) · Platform: Cowork plugin + local React dashboard
 
 ---
 

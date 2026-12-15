@@ -1,7 +1,7 @@
 # Agent OS — Claude Code Context
 
 Personal AI command center. **One screen, one voice, many hands.**
-Owner: Diallo (NYU '26, ML). Read `docs/ARCHITECTURE.md` for the full design.
+Owner: Diallo (NYU '27, ML). Read `docs/ARCHITECTURE.md` for the full design.
 
 ## The loop
 Capture (voice/text) → Router classifies intent → MCP server acts → Dashboard shows result.
